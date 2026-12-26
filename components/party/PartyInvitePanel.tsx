@@ -338,6 +338,10 @@ export function PartyInvitePanel({ joinUrl, code, hostName, partyId }: Props) {
           </button>
         </div>
 
+        <p className="text-center text-xs leading-relaxed text-white/50">
+          {fill(t.invite.tvHint, { code })}
+        </p>
+
         {canShare && (
           <p className="text-center text-xs text-white/45">
             {t.invite.shareHint}

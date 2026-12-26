@@ -33,33 +33,53 @@ export function QrCard({ joinUrl, code, variant = "default", hint }: Props) {
     };
   }, [joinUrl, qrSize]);
 
-  const qrClass = display
-    ? "h-44 w-44 sm:h-52 sm:w-52 lg:h-56 lg:w-56 xl:h-64 xl:w-64"
-    : compact
-      ? "h-40 w-40"
-      : "h-56 w-56";
+  if (display) {
+    return (
+      <div className="tv-qr-card">
+        <div>
+          <p className="tv-qr-kicker">{t.qr.scanToJoin}</p>
+          {hint ? <p className="tv-qr-hint">{hint}</p> : null}
+        </div>
+        {dataUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={dataUrl}
+            alt={fill(t.qr.altParty, { code })}
+            width={qrSize}
+            height={qrSize}
+            className="tv-qr-image"
+          />
+        ) : (
+          <div className="tv-qr-skeleton" aria-hidden />
+        )}
+        <div>
+          <p className="tv-qr-code-label">{t.qr.orEnterCode}</p>
+          <p className="tv-qr-code-value">{code}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const qrClass = compact
+    ? "h-40 w-40"
+    : "h-56 w-56";
 
   return (
     <div
       className={`flex flex-col items-center text-center ${
-        display
-          ? "gap-4 rounded-[1.75rem] border border-white/12 bg-black/40 p-6 shadow-[0_0_60px_rgba(16,185,129,0.12)] backdrop-blur-xl sm:gap-5 sm:p-7"
-          : compact
-            ? "gap-2.5 rounded-2xl bg-white/10 p-4 backdrop-blur"
-            : "gap-4 rounded-2xl bg-white/10 p-6 backdrop-blur"
+        compact
+          ? "gap-2.5 rounded-2xl bg-white/10 p-4 backdrop-blur"
+          : "gap-4 rounded-2xl bg-white/10 p-6 backdrop-blur"
       }`}
     >
       <div>
         <p
           className={`uppercase tracking-[0.22em] text-emerald-200/85 ${
-            display ? "text-sm sm:text-base" : "text-xs sm:text-sm"
+            compact ? "text-xs sm:text-sm" : "text-xs sm:text-sm"
           }`}
         >
           {t.qr.scanToJoin}
         </p>
-        {display && hint ? (
-          <p className="mt-1.5 text-sm text-white/50 sm:text-base">{hint}</p>
-        ) : null}
       </div>
       {dataUrl ? (
         <Image
@@ -74,24 +94,16 @@ export function QrCard({ joinUrl, code, variant = "default", hint }: Props) {
         <div className={`${qrClass} animate-pulse rounded-2xl bg-white/20`} />
       )}
       <div>
-        <p
-          className={`text-white/55 ${display ? "text-sm sm:text-base" : "text-sm"}`}
-        >
-          {t.qr.orEnterCode}
-        </p>
+        <p className="text-sm text-white/55">{t.qr.orEnterCode}</p>
         <p
           className={`mt-1 font-mono font-bold tracking-[0.35em] text-white ${
-            display
-              ? "text-4xl sm:text-5xl lg:text-6xl"
-              : compact
-                ? "text-2xl sm:text-3xl"
-                : "text-4xl"
+            compact ? "text-2xl sm:text-3xl" : "text-4xl"
           }`}
         >
           {code}
         </p>
       </div>
-      {!compact && !display && (
+      {!compact && (
         <a
           href={joinUrl}
           className="break-all text-xs text-emerald-200/90 underline-offset-2 hover:underline"
