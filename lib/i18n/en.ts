@@ -178,7 +178,40 @@ export const en: Dictionary = {
     skip: "Skip track",
     deviceName: "TopSpot Party Player",
   },
+  tv: {
+    title: "Party TV",
+    subtitle: "Enter your party code to open the living-room display.",
+    codePlaceholder: "PARTY CODE",
+    openDisplay: "Open display",
+    opening: "Opening…",
+    invalidCode: "Enter a valid 6-character party code.",
+    partyNotFound: "No active party with that code.",
+    bookmarkHint:
+      "Tip: bookmark /tv on your Smart TV browser so you only enter the party code each time.",
+    backToEntry: "Back to TV setup",
+    audioTitle: "Play audio through this TV?",
+    audioBody:
+      "This screen can show the queue only, or play Spotify audio from this TV as well.",
+    audioEnable: "Play audio on this TV",
+    audioDisplayOnly: "Display only",
+    audioConnecting: "Connecting Spotify…",
+    audioFootnote:
+      "Audio needs Spotify Premium and a host login on this TV. You can switch devices anytime from the host player.",
+    audioSignIn:
+      "Sign in as the host on this TV (open TopSpot in the TV browser and log in with Spotify), or keep display-only and pick your Samsung TV in Spotify Connect from the host player bar.",
+    audioNotController:
+      "This Spotify account is not controlling the party. Sign in as the host or the guest who has music control, or use display-only and select your TV in Spotify Connect on the host device.",
+    audioUnsupported:
+      "This TV browser cannot run Spotify playback (missing DRM). Use display only, or play via the Spotify app on your TV and select it from the host player bar.",
+    audioConnectFailed:
+      "Could not link this TV for playback. Try display only, or select your TV in Spotify Connect from the host player.",
+    audioPremium: "Spotify Premium is required to play audio on this TV.",
+    audioAuthFailed:
+      "Spotify sign-in failed on this TV. Sign in again from TopSpot or use display only.",
+  },
   invite: {
+    tvHint:
+      "On your Smart TV: open /tv once (bookmark it), then enter code {code}.",
     noteLabel: "Optional note for guests",
     notePlaceholder: "e.g. Scan to join — add your favorite tracks!",
     share: "Share",

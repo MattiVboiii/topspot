@@ -175,7 +175,31 @@ export type Dictionary = {
     skip: string;
     deviceName: string;
   };
+  tv: {
+    title: string;
+    subtitle: string;
+    codePlaceholder: string;
+    openDisplay: string;
+    opening: string;
+    invalidCode: string;
+    partyNotFound: string;
+    bookmarkHint: string;
+    backToEntry: string;
+    audioTitle: string;
+    audioBody: string;
+    audioEnable: string;
+    audioDisplayOnly: string;
+    audioConnecting: string;
+    audioFootnote: string;
+    audioSignIn: string;
+    audioNotController: string;
+    audioUnsupported: string;
+    audioConnectFailed: string;
+    audioPremium: string;
+    audioAuthFailed: string;
+  };
   invite: {
+    tvHint: string;
     noteLabel: string;
     notePlaceholder: string;
     share: string;

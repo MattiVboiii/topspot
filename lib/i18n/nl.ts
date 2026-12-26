@@ -179,7 +179,40 @@ export const nl: Dictionary = {
     skip: "Overslaan",
     deviceName: "TopSpot Party-speler",
   },
+  tv: {
+    title: "Feest-TV",
+    subtitle: "Vul je feestcode in om het woonkamerdisplay te openen.",
+    codePlaceholder: "FEESTCODE",
+    openDisplay: "Display openen",
+    opening: "Openen…",
+    invalidCode: "Vul een geldige feestcode van 6 tekens in.",
+    partyNotFound: "Geen actief feest met die code.",
+    bookmarkHint:
+      "Tip: maak een bladwijzer van /tv in je Smart TV-browser; daarna hoef je alleen nog de feestcode in te vullen.",
+    backToEntry: "Terug naar TV-instelling",
+    audioTitle: "Geluid via deze TV afspelen?",
+    audioBody:
+      "Dit scherm kan alleen de wachtrij tonen, of ook Spotify-geluid op deze TV afspelen.",
+    audioEnable: "Geluid op deze TV",
+    audioDisplayOnly: "Alleen display",
+    audioConnecting: "Spotify verbinden…",
+    audioFootnote:
+      "Geluid vereist Spotify Premium en host-login op deze TV. Je kunt altijd wisselen via de host-speler.",
+    audioSignIn:
+      "Log op deze TV in als host (open TopSpot in de TV-browser en log in met Spotify), of kies alleen display en selecteer je Samsung TV in Spotify Connect via de host-speler.",
+    audioNotController:
+      "Dit Spotify-account bedient het feest niet. Log in als host of als de gast met muziekcontrole, of kies alleen display en selecteer je TV in Spotify Connect op het host-toestel.",
+    audioUnsupported:
+      "Deze TV-browser kan Spotify-afspelen niet aan (geen DRM). Kies alleen display, of speel via de Spotify-app op je TV en selecteer die in de host-speler.",
+    audioConnectFailed:
+      "Deze TV kon niet worden gekoppeld voor afspelen. Probeer alleen display, of selecteer je TV in Spotify Connect op de host.",
+    audioPremium: "Spotify Premium is nodig om geluid op deze TV af te spelen.",
+    audioAuthFailed:
+      "Spotify-login op deze TV mislukt. Log opnieuw in via TopSpot of kies alleen display.",
+  },
   invite: {
+    tvHint:
+      "Op je Smart TV: open één keer /tv (maak een bladwijzer), vul daarna code {code} in.",
     noteLabel: "Optionele boodschap voor gasten",
     notePlaceholder: "bv. Scan om mee te doen — voeg je favoriete nummers toe!",
     share: "Delen",

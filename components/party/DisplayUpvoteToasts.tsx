@@ -10,22 +10,25 @@ import { useEffect, useState } from "react";
 
 /** Visible hold before fade-down. */
 const TOAST_HOLD_MS = 2800;
-/** Must match `.display-upvote-toast-out` duration. */
+/** Must match `.tv-toast-out` duration. */
 const TOAST_EXIT_MS = 420;
 
 type Props = {
   toasts: DisplayUpvoteToast[];
   onDismiss: (toastId: string) => void;
+  tvCompat?: boolean;
 };
 
 function UpvoteToastItem({
   toast,
   forceExit,
   onDismiss,
+  tvCompat,
 }: {
   toast: DisplayUpvoteToast;
   forceExit: boolean;
   onDismiss: (toastId: string) => void;
+  tvCompat?: boolean;
 }) {
   const t = useT();
   const [timedExit, setTimedExit] = useState(false);
@@ -48,6 +51,31 @@ function UpvoteToastItem({
     );
     return () => window.clearTimeout(removeTimer);
   }, [exiting, onDismiss, toast.id]);
+
+  if (tvCompat) {
+    const toastClass = exiting ? "tv-toast tv-toast-out" : "tv-toast tv-toast-in";
+    const arrowClass = exiting ? "tv-toast-arrow" : "tv-toast-arrow";
+    return (
+      <div className={toastClass}>
+        <span aria-hidden className={arrowClass}>
+          ▲
+        </span>
+        <CoverArt
+          src={toast.albumArtUrl}
+          size={48}
+          tvCompat
+          className="tv-cover-toast"
+        />
+        <div className="tv-toast-body">
+          <p className="tv-toast-label">{t.display.upvoteToastLabel}</p>
+          <p className="tv-toast-title">
+            {fill(t.display.upvoteToast, { song: toast.trackName })}
+          </p>
+          <p className="tv-toast-artist">{toast.artists}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -81,13 +109,29 @@ function UpvoteToastItem({
   );
 }
 
-export function DisplayUpvoteToasts({ toasts, onDismiss }: Props) {
+export function DisplayUpvoteToasts({ toasts, onDismiss, tvCompat }: Props) {
   if (toasts.length === 0) return null;
 
   const overflowCount = Math.max(0, toasts.length - DISPLAY_UPVOTE_TOAST_MAX);
   const overflowIds = new Set(
     toasts.slice(0, overflowCount).map((toast) => toast.id),
   );
+
+  if (tvCompat) {
+    return (
+      <div aria-live="polite" className="tv-toast-layer">
+        {toasts.map((toast) => (
+          <UpvoteToastItem
+            key={toast.id}
+            toast={toast}
+            forceExit={overflowIds.has(toast.id)}
+            onDismiss={onDismiss}
+            tvCompat
+          />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div

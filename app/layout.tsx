@@ -2,7 +2,6 @@ import { getAppUrl } from "@/lib/app-url";
 import { LocaleProvider } from "@/lib/i18n/LocaleProvider";
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Geist_Mono, Syne } from "next/font/google";
-import "./globals.css";
 
 const display = Syne({
   variable: "--font-display",
@@ -60,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${display.variable} ${body.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="party-shell min-h-full flex flex-col font-[family-name:var(--font-body)]">
+      <body className="flex min-h-full flex-col font-[family-name:var(--font-body)]">
         <LocaleProvider>{children}</LocaleProvider>
       </body>
     </html>
