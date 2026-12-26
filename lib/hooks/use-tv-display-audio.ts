@@ -7,7 +7,7 @@ import {
 } from "@/lib/tv/audio-preference";
 import { spotifyTvPlaybackMaybeSupported } from "@/lib/tv/spotify-tv-support";
 import type { Party } from "@/lib/types/party";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSpotifyPlayer } from "./use-spotify-player";
 
 type AuthState = "unknown" | "in" | "out";
@@ -17,6 +17,8 @@ export type TvAudioPromptState =
   | "activating"
   | "fallback"
   | "hidden";
+
+type TvDeviceLinkState = "idle" | "pending" | "linked" | "failed";
 
 type Labels = {
   signInRequired: string;
@@ -32,6 +34,18 @@ type Options = {
   labels: Labels;
 };
 
+const LINK_RETRY_MS = 3_000;
+const LINK_TIMEOUT_MS = 45_000;
+
+const BLOCKING_PLAYER_STATUSES = new Set([
+  "token_error",
+  "auth_error",
+  "account_error",
+  "init_error",
+  "connect_failed",
+  "error",
+]);
+
 export function useTvDisplayAudio({ party, labels }: Options) {
   const partyId = party ? party.id : null;
   const [authState, setAuthState] = useState<AuthState>("unknown");
@@ -42,7 +56,8 @@ export function useTvDisplayAudio({ party, labels }: Options) {
   );
   const [sdkRequested, setSdkRequested] = useState(false);
   const [linkError, setLinkError] = useState<string | null>(null);
-  const linkedRef = useRef(false);
+  const [deviceLinkState, setDeviceLinkState] =
+    useState<TvDeviceLinkState>("idle");
 
   if (partyId && partyId !== preferencePartyId) {
     const stored = readTvAudioPreference(partyId);
@@ -50,6 +65,7 @@ export function useTvDisplayAudio({ party, labels }: Options) {
     setPreference(stored);
     setSdkRequested(stored === "audio");
     setLinkError(null);
+    setDeviceLinkState("idle");
   }
 
   if (!partyId && preferencePartyId) {
@@ -57,11 +73,8 @@ export function useTvDisplayAudio({ party, labels }: Options) {
     setPreference(null);
     setSdkRequested(false);
     setLinkError(null);
+    setDeviceLinkState("idle");
   }
-
-  useEffect(() => {
-    linkedRef.current = false;
-  }, [partyId]);
 
   const playbackControllerId = party
     ? party.playbackSpotifyId || party.hostSpotifyId
@@ -104,26 +117,85 @@ export function useTvDisplayAudio({ party, labels }: Options) {
   }, []);
 
   useEffect(() => {
-    if (!audioActive || !playerReady || !browserDeviceId || !partyId) return;
-    if (linkedRef.current) return;
-    linkedRef.current = true;
-    void fetch(`/api/parties/${partyId}/control`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "link-device",
-        deviceId: browserDeviceId,
-      }),
-    }).then(async (res) => {
+    if (!audioActive || !playerReady || !browserDeviceId || !partyId) {
+      return;
+    }
+
+    let cancelled = false;
+    let retryTimer: number | undefined;
+    const startedAt = Date.now();
+
+    async function checkDeviceStatus(): Promise<boolean> {
+      const res = await fetch(`/api/parties/${partyId}/control`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "device-status",
+          deviceId: browserDeviceId,
+        }),
+      });
       const data = (await res.json()) as { linked?: boolean; error?: string };
+      if (cancelled) return false;
       if (res.ok && data.linked) {
+        setDeviceLinkState("linked");
+        setLinkError(null);
+        return true;
+      }
+      return false;
+    }
+
+    async function attemptLink() {
+      if (cancelled) return;
+      setDeviceLinkState((state) =>
+        state === "idle" || state === "pending" ? "pending" : state,
+      );
+      if (await checkDeviceStatus()) return;
+
+      if (Date.now() - startedAt > LINK_TIMEOUT_MS) {
+        setDeviceLinkState("failed");
+        setLinkError(labels.connectFailed);
+        return;
+      }
+
+      const res = await fetch(`/api/parties/${partyId}/control`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "link-device",
+          deviceId: browserDeviceId,
+        }),
+      });
+      const data = (await res.json()) as {
+        linked?: boolean;
+        pending?: boolean;
+        error?: string;
+      };
+      if (cancelled) return;
+
+      if (res.ok && data.linked) {
+        setDeviceLinkState("linked");
         setLinkError(null);
         return;
       }
+
       if (!res.ok) {
+        setDeviceLinkState("failed");
         setLinkError(data.error || labels.connectFailed);
+        return;
       }
-    });
+
+      setDeviceLinkState("pending");
+      retryTimer = window.setTimeout(() => {
+        void attemptLink();
+      }, LINK_RETRY_MS);
+    }
+
+    void attemptLink();
+
+    return () => {
+      cancelled = true;
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+    };
   }, [
     audioActive,
     playerReady,
@@ -133,7 +205,9 @@ export function useTvDisplayAudio({ party, labels }: Options) {
   ]);
 
   const playerFailureMessage = useMemo(() => {
-    if (!playerError) return null;
+    if (!playerError || !BLOCKING_PLAYER_STATUSES.has(playerStatus)) {
+      return null;
+    }
     if (playerStatus === "auth_error" || playerStatus === "token_error") {
       return labels.authFailed;
     }
@@ -171,38 +245,38 @@ export function useTvDisplayAudio({ party, labels }: Options) {
     labels.notController,
   ]);
 
+  const linkFailureMessage =
+    deviceLinkState === "failed" ? linkError : null;
+
   const fallbackMessage =
-    linkError || playerFailureMessage || preflightFailureMessage;
+    preflightFailureMessage || playerFailureMessage || linkFailureMessage;
+
+  const tvAudioLinked =
+    deviceLinkState === "linked" ||
+    (sdkActiveDevice && deviceLinkState !== "failed");
 
   const promptState = useMemo((): TvAudioPromptState => {
     if (!party || !party.isActive) return "hidden";
     if (preference === "display-only") return "hidden";
     if (preference === null) return "prompt";
     if (fallbackMessage) return "fallback";
-    if (audioActive && playerReady && (sdkActiveDevice || !playerError)) {
-      return "hidden";
-    }
-    return "activating";
-  }, [
-    party,
-    preference,
-    fallbackMessage,
-    audioActive,
-    playerReady,
-    sdkActiveDevice,
-    playerError,
-  ]);
+    if (audioActive && tvAudioLinked) return "hidden";
+    if (preference === "audio") return "activating";
+    return "hidden";
+  }, [party, preference, fallbackMessage, audioActive, tvAudioLinked]);
 
   const chooseDisplayOnly = useCallback(() => {
     if (!partyId) return;
     writeTvAudioPreference(partyId, "display-only");
     setPreference("display-only");
     setLinkError(null);
+    setDeviceLinkState("idle");
   }, [partyId]);
 
   const chooseTvAudio = useCallback(() => {
     if (!partyId) return;
     setLinkError(null);
+    setDeviceLinkState("idle");
 
     if (!spotifyTvPlaybackMaybeSupported()) {
       writeTvAudioPreference(partyId, "audio");
@@ -218,7 +292,6 @@ export function useTvDisplayAudio({ party, labels }: Options) {
     writeTvAudioPreference(partyId, "audio");
     setPreference("audio");
     setSdkRequested(true);
-    linkedRef.current = false;
   }, [partyId, authState, isController]);
 
   const dismissFallbackToDisplayOnly = useCallback(() => {
@@ -240,5 +313,6 @@ export function useTvDisplayAudio({ party, labels }: Options) {
     browserDeviceId,
     playerReady,
     sdkRequested,
+    tvAudioLinked,
   };
 }

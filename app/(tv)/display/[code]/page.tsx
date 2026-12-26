@@ -66,7 +66,7 @@ function VoteBadge({
       className={`tv-vote-badge ${voteSizeClass(size)}${bumpClass}`}
     >
       <span aria-hidden>▲</span>
-      {count}
+      <span className="tv-vote-count">{count}</span>
     </span>
   );
 }
@@ -186,7 +186,7 @@ export default function DisplayPartyPage() {
   useHostPlaybackSync({
     partyId: activeParty ? activeParty.id : "",
     party: activeParty,
-    isController: tvAudio.audioActive,
+    isController: tvAudio.audioActive && tvAudio.tvAudioLinked,
     nowPlayingId: nowPlayingId || null,
     sdkActiveDevice: tvAudio.sdkActiveDevice,
     sdkPaused: tvAudio.sdkPaused,
@@ -310,7 +310,9 @@ export default function DisplayPartyPage() {
                       <span className="tv-live-dot-ping" />
                       <span className="tv-live-dot" />
                     </span>
-                    {fill(t.display.liveGuests, { count: onlineCount })}
+                    <span className="tv-live-count">
+                      {fill(t.display.liveGuests, { count: onlineCount })}
+                    </span>
                   </span>
                 </>
               ) : null}

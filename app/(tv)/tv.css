@@ -187,7 +187,7 @@
   color: rgba(167, 243, 208, 0.8);
 }
 
-.tv-live-pill > * + * {
+.tv-live-count {
   margin-left: 0.5rem;
 }
 
@@ -719,7 +719,7 @@
   color: rgba(255, 255, 255, 0.85);
 }
 
-.tv-vote-badge > * + * {
+.tv-vote-count {
   margin-left: 0.25rem;
 }
 
